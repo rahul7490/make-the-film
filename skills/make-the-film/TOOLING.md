@@ -14,6 +14,23 @@ A strong local or cloud GPU (such as a Linux NVIDIA L4, A100, H100, or workstati
 4. **Look at the seams.** Two renderers in one film differ in scale, edges and colour. Look at the frames on both sides of every place the route changes.
 5. **Conform and check again.** Swap the part into the cut, then repeat the delivery checks on the delivered file.
 
+## Delivery verification
+
+Run checks against the encoded file that will actually be handed over, not only its source frames or WAV.
+
+1. **Inspect streams and duration.** Run `ffprobe -v error -show_streams -show_format -of json film.mp4`. Confirm a video stream exists. Record the measured container duration and compare it with the brief's target using an explicit tolerance. If the brief gives no tolerance, choose and report a sensible one before judging the result; do not silently round a mismatch away.
+2. **Decode video.** Run `ffmpeg -v error -xerror -i film.mp4 -map 0:v:0 -f null -`. This check must not require audio, so intentionally silent films can pass.
+3. **Decode audio when present.** First inspect the streams. If an audio stream exists, run `ffmpeg -v error -xerror -i film.mp4 -map 0:a:0 -f null -`. If no audio stream exists, confirm that silence is intentional; otherwise fail the delivery check.
+4. **Check stream timing.** Compare the audio and video `start_time` values reported by ffprobe and investigate unexpected offsets. This is a coarse stream-start check, not proof that individual sound cues match picture events. Also compare known cue times against the corresponding picture events.
+5. **Measure encoded sound.** Run `ffmpeg -hide_banner -nostats -i film.mp4 -map 0:a:0 -af ebur128=peak=true -f null -` when audio exists. Record integrated loudness and true peak and compare them with the delivery target. AAC can peak higher than its source WAV, so measure the encoded file.
+6. **Inspect decoded images.** Review decoded frames from the final file at the first and last frames, both sides of every join, fast-motion passages and small readable details. Contact sheets are an overview, not a substitute for full-size inspection of suspect moments.
+
+Report the target and measured duration, tolerance, whether audio was expected and present, the stream-start offset, loudness/true peak when measurable, and any checks not performed. Do not claim that measurements establish subjective balance or impact when you could not listen.
+
+## Hardware-independent smoke test
+
+The repository includes a small CPU-only FFmpeg smoke test at `tests/render_smoke.py`. It creates short synthetic clips with and without audio, probes their streams and duration, and decodes the resulting files. It is a CI sanity check for the media toolchain, not an artistic-quality test or a substitute for checking a real film's cue timing.
+
 ## Tested facts
 
 Measured on headless Linux NVIDIA machines. Where the person has given you facts about the machine you are on, use those as the newer source.
@@ -27,9 +44,9 @@ Measured on headless Linux NVIDIA machines. Where the person has given you facts
 
 - Frames to a film: pipe raw RGB frames into `ffmpeg` (use `h264_nvenc` on GPUs with NVENC such as T4, L4, or G4 RTX PRO 6000, and `libx264` on CPU or compute-only GPUs such as A100 or H100) and set the colour tags.
 - Describe a file: `ffprobe -v error -show_streams -show_format film.mp4`
-- Decode check, silent when clean: `ffmpeg -v error -xerror -i film.mp4 -map 0:v:0 -map 0:a:0 -f null -`
-- New sound on a finished picture: `ffmpeg -i film.mp4 -i score.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac new.mp4`
-- Loudness and true peak: `ffmpeg -hide_banner -nostats -i film.mp4 -map 0:a:0 -af ebur128=peak=true -f null -`
+- Video decode check (works for silent and sound films): `ffmpeg -v error -xerror -i film.mp4 -map 0:v:0 -f null -`
+- Audio decode check (only when an audio stream exists): `ffmpeg -v error -xerror -i film.mp4 -map 0:a:0 -f null -`
+- Loudness and true peak (only when an audio stream exists): `ffmpeg -hide_banner -nostats -i film.mp4 -map 0:a:0 -af ebur128=peak=true -f null -`
 - Paginated sheets across a full clip (30 tiles per sheet at 2 fps): `ffmpeg -i film.mp4 -vf "fps=2,scale=480:-1,tile=6x5" sheet-%03d.png`
 
 ## Sound you cannot hear
