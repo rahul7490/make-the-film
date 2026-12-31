@@ -44,11 +44,13 @@ Done when a pass over those places leaves nothing unresolved that matters to the
 
 ## 5. Deliver what you saw
 
-Render the master, then check the delivered file two ways, because they answer different questions. By measurement: it decodes, the length is right, picture and sound line up, the sound has headroom. By eye: frames decoded from the delivered file, at the places you looked in step 4. A warning from a tool is a place to look, and what you see there decides.
+Render the master, then check the delivered file two ways, because they answer different questions. By measurement: the expected video stream is present, the complete file decodes, the measured duration is within the tolerance required by the brief, and picture and sound start and stay aligned. If the film is intentionally silent, verify video without requiring an audio stream. When audio is present, decode it separately, inspect its timing against picture events, and measure loudness and true peak on the encoded delivery. By eye: inspect frames decoded from the delivered file at the places you looked in step 4, including fast motion at delivery size.
 
-Hand over the film with your editable sources. Say what you checked and what you could not. If you could not hear the sound, say so.
+Use the checks in `TOOLING.md` where they fit. Treat a missing stream, decode error, duration mismatch or unexpected timing offset as a failure to investigate, not a warning to ignore. State the duration tolerance and A/V offset you used; do not imply that a technical stream-start check proves every sound cue is perceptually synchronized.
 
-Done when the delivered file decodes in full at the right length, its sound lines up with the picture and has headroom, and you have seen what happens in the film survive in frames decoded from it.
+Hand over the film with your editable sources. Say what you checked and what you could not. If you could not hear the sound, say so; measurements cannot establish whether an impact feels right or one sound masks another.
+
+Done when the delivered file decodes in full, its duration meets the brief's stated tolerance, its audio presence matches the creative intent, its sound timing has been checked against picture events, and you have seen what happens in the film survive in decoded delivery frames.
 
 ## Tools
 
