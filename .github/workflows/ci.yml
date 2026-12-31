@@ -18,3 +18,9 @@ jobs:
           python-version: "3.12"
       - name: Validate skill structure and hygiene
         run: python .github/scripts/check_skill.py
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+      - name: Run CPU media render smoke test
+        run: python tests/render_smoke.py
